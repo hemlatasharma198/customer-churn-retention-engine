@@ -5,8 +5,10 @@ st.set_page_config(page_title="Customer Churn & Retention Simulator", layout="wi
 
 st.title("Customer Churn Prediction & Retention Strategy Simulator")
 st.caption(
-    "Scored on the held-out test split (n = 1,409; Logistic Regression PR-AUC 0.6700 vs. "
-    "XGBoost PR-AUC 0.6591). Risk scores estimate churn likelihood, not causal offer uplift."
+    "Backtest on the held-out test split (n = 1,409), using actual outcomes and an assumed save rate. "
+    "Logistic Regression PR-AUC 0.6700 vs. "
+    "XGBoost PR-AUC 0.6591. "
+    "Risk scores rank customers; they are not calibrated probabilities or causal offer uplift."
 )
 
 @st.cache_data
@@ -17,13 +19,13 @@ df = load_scored_data()
 
 st.sidebar.header("Retention Strategy Controls")
 threshold = st.sidebar.slider(
-    "Churn probability cutoff", min_value=0.10, max_value=0.90, value=0.50, step=0.05
+    "Churn risk score cutoff", min_value=0.10, max_value=0.90, value=0.50, step=0.05
 )
 max_capacity = st.sidebar.slider(
     "Max customers contacted (budget cap)",
     min_value=50,
     max_value=len(df),
-    value=300,
+    value=len(df),
     step=25,
 )
 offer_cost = st.sidebar.number_input(
